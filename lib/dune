@@ -3,4 +3,4 @@
  (public_name typerep)
  (preprocess
   (pps ppx_template))
- (libraries base portable))
+ (libraries base basement portable small_numbers_shim))

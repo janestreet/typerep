@@ -90,7 +90,7 @@ module Tuple_l = struct
     let compare x y = compare_list (compare_option compare_string) x y
     let sexp_of_t t = sexp_of_list (sexp_of_option sexp_of_string) t
 
-    include (val (Comparator.make [@modality portable]) ~compare ~sexp_of_t)
+    include (val Comparator.make ~compare ~sexp_of_t)
   end
 
   module Internal_use_only = struct
@@ -99,8 +99,7 @@ module Tuple_l = struct
 
       val create
         : 'a 'cmp.
-        ((module Comparator.S with type t = 'a and type comparator_witness = 'cmp)
-        [@modality portable])
+        (module Comparator.S with type t = 'a and type comparator_witness = 'cmp)
         -> ('a, 'cmp) t
 
       val find_or_add : 'a 'cmp. ('a, 'cmp) t -> 'a -> name:('a -> string) -> Uid.t
@@ -109,11 +108,9 @@ module Tuple_l = struct
 
       let create
         (type a cmp)
-        (m :
-          ((module Comparator.S with type t = a and type comparator_witness = cmp)
-          [@modality portable]))
+        (m : (module Comparator.S with type t = a and type comparator_witness = cmp))
         =
-        Portable.Atomic.make ((Map.empty [@mode portable]) m)
+        Portable.Atomic.make (Map.empty m)
       ;;
 
       let find_or_add (type a cmp) (t : (a, cmp) t) key ~name =
@@ -210,34 +207,16 @@ module Make0 (X : Named_intf.S0) = struct
   let typename_of_t = { Key.uid; params = [] }
 end
 
-[%%template
-[@@@kind.default.explicit
-  ka
-  = ( any
-    , any mod separable
-    , value
-    , value_or_null
-    , float64
-    , immediate64_or_null
-    , immediate
-    , immediate64
-    , value mod external_
-    , value mod external64
-    , value_or_null mod external_
-    , value_or_null mod external64 )]
-
 module type S1 = sig
   type 'a t
 
   val typename_of_t : 'a. 'a typename -> 'a t typename
 end
 
-module Make1 (X : Named_intf.S1 [@kind ka]) = struct
+module Make1 (X : Named_intf.S1) : S1 with type 'a t := 'a X.t = struct
   let uid = Uid.next X.name
   let typename_of_t a = { Key.uid; params = [ a ] }
 end
-
-[@@@kind.default.explicit kb = (ka, value)]
 
 module type S2 = sig
   type ('a, 'b) t
@@ -245,12 +224,10 @@ module type S2 = sig
   val typename_of_t : 'a 'b. 'a typename -> 'b typename -> ('a, 'b) t typename
 end
 
-module Make2 (X : Named_intf.S2 [@kind.explicit ka kb]) = struct
+module Make2 (X : Named_intf.S2) : S2 with type ('a, 'b) t := ('a, 'b) X.t = struct
   let uid = Uid.next X.name
   let typename_of_t a b = { Key.uid; params = [ a; b ] }
 end
-
-[@@@kind.default.explicit kc = (ka, value)]
 
 module type S3 = sig
   type ('a, 'b, 'c) t
@@ -260,12 +237,11 @@ module type S3 = sig
     'a typename -> 'b typename -> 'c typename -> ('a, 'b, 'c) t typename
 end
 
-module Make3 (X : Named_intf.S3 [@kind.explicit ka kb kc]) = struct
+module Make3 (X : Named_intf.S3) : S3 with type ('a, 'b, 'c) t := ('a, 'b, 'c) X.t =
+struct
   let uid = Uid.next X.name
   let typename_of_t a b c = { Key.uid; params = [ a; b; c ] }
 end
-
-[@@@kind.default.explicit kd = (ka, value)]
 
 module type S4 = sig
   type ('a, 'b, 'c, 'd) t
@@ -279,12 +255,11 @@ module type S4 = sig
     -> ('a, 'b, 'c, 'd) t typename
 end
 
-module Make4 (X : Named_intf.S4 [@kind.explicit ka kb kc kd]) = struct
+module Make4 (X : Named_intf.S4) :
+  S4 with type ('a, 'b, 'c, 'd) t := ('a, 'b, 'c, 'd) X.t = struct
   let uid = Uid.next X.name
   let typename_of_t a b c d = { Key.uid; params = [ a; b; c; d ] }
 end
-
-[@@@kind.default.explicit ke = (ka, value)]
 
 module type S5 = sig
   type ('a, 'b, 'c, 'd, 'e) t
@@ -299,17 +274,11 @@ module type S5 = sig
     -> ('a, 'b, 'c, 'd, 'e) t typename
 end
 
-module Make5 (X : Named_intf.S5 [@kind.explicit ka kb kc kd ke]) = struct
+module Make5 (X : Named_intf.S5) :
+  S5 with type ('a, 'b, 'c, 'd, 'e) t := ('a, 'b, 'c, 'd, 'e) X.t = struct
   let uid = Uid.next X.name
   let typename_of_t a b c d e = { Key.uid; params = [ a; b; c; d; e ] }
-end]
-
-[%%template
-module type S1 = S1 [@kind.explicit value]
-module type S2 = S2 [@kind.explicit value value]
-module type S3 = S3 [@kind.explicit value value value]
-module type S4 = S4 [@kind.explicit value value value value]
-module type S5 = S5 [@kind.explicit value value value value value]]
+end
 
 module Table (X : sig
     type 'a t

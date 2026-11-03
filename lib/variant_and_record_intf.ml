@@ -2,15 +2,11 @@
 
 open! Base
 
-module type%template [@modality nonportable] X = sig
+module type X = sig
   type 'a t
 end
 
-module type%template [@modality portable] X = sig
-  type 'a t
-end
-
-module%template [@modality p = nonportable] Types = struct
+module Types = struct
   module type Tag = sig
     type ('variant, 'args) create =
       | Args of ((unit -> 'args) -> 'variant)
@@ -82,7 +78,7 @@ module%template [@modality p = nonportable] Types = struct
     end
   end
 
-  module Tag_internal (X : X [@modality p]) = struct
+  module Tag_internal (X : X) = struct
     type ('variant, 'args) create =
       | Args of ((unit -> 'args) -> 'variant)
       | Const of 'variant
@@ -113,7 +109,7 @@ module%template [@modality p = nonportable] Types = struct
       }
   end
 
-  module Field_internal (X : X [@modality p]) = struct
+  module Field_internal (X : X) = struct
     type ('record, 'field) t =
       { label : string
       ; rep : 'field X.t
@@ -136,7 +132,7 @@ module%template [@modality p = nonportable] Types = struct
       }
   end
 
-  module Element_internal (X : X [@modality p]) = struct
+  module Element_internal (X : X) = struct
     type ('tuple, 'element) t =
       { label : string option
       ; rep : 'element X.t
@@ -159,7 +155,7 @@ module%template [@modality p = nonportable] Types = struct
       }
   end
 
-  module Tuple_l_u_internal (X : X [@modality p]) = struct
+  module Tuple_l_u_internal (X : X) = struct
     type field_info =
       { label : string option
       ; index : int
@@ -224,213 +220,8 @@ end
 
 (** Like [Types [@modality nonportable]] above. Makes (most of) the types cross
     portability and contention. *)
-module%template [@modality p = portable] Types = struct
-  module type Tag = sig
-    type ('variant, 'args) create =
-      | Args of ((unit -> 'args) -> 'variant)
-      | Const of (unit -> 'variant)
-    [@@unsafe_allow_any_mode_crossing]
 
-    type ('variant, 'args) t
-  end
-
-  module Variant (Tag : Tag) = struct
-    module type S = sig
-      type _ tag = Tag : 'variant 'args. ('variant, 'args) Tag.t -> 'variant tag
-      [@@unsafe_allow_any_mode_crossing]
-
-      type _ value =
-        | Value :
-            'variant 'args.
-            ('variant, 'args) Tag.t * (unit -> 'args)
-            -> 'variant value
-
-      type 'a t
-    end
-  end
-
-  module type Field = sig
-    type ('record, 'field) t
-  end
-
-  module Record (Field : Field) = struct
-    module type S = sig
-      type _ field = Field : 'record 'a. ('record, 'a) Field.t -> 'record field
-      [@@unsafe_allow_any_mode_crossing]
-
-      type 'record fields = { get : 'field. ('record, 'field) Field.t -> unit -> 'field }
-      type 'a t
-    end
-  end
-
-  module type Element = sig
-    type ('tuple, 'element) t
-  end
-
-  module Tuple_l (Element : Element) = struct
-    module type S = sig
-      type _ element = Element : 'tuple 'a. ('tuple, 'a) Element.t -> 'tuple element
-      [@@unsafe_allow_any_mode_crossing]
-
-      type 'tuple elements =
-        { get : 'element. ('tuple, 'element) Element.t -> unit -> 'element }
-
-      type 'a t
-    end
-  end
-
-  module Tag_internal (X : X [@modality p]) = struct
-    type ('variant, 'args) create =
-      | Args of ((unit -> 'args) -> 'variant)
-      | Const of (unit -> 'variant)
-    [@@unsafe_allow_any_mode_crossing]
-
-    type ('variant, 'args) t =
-      { label : string
-      ; rep : 'args X.t
-      ; arity : int
-      ; args_labels : string list
-      ; index : int
-      ; ocaml_repr : int
-      ; tyid : 'args Typename.t
-      ; create : ('variant, 'args) create
-      }
-  end
-
-  module Variant_internal (Tag : Tag) = struct
-    type _ tag = Tag : 'variant 'a. ('variant, 'a) Tag.t -> 'variant tag
-    [@@unsafe_allow_any_mode_crossing]
-
-    type _ value =
-      | Value : 'variant 'a. ('variant, 'a) Tag.t * (unit -> 'a) -> 'variant value
-
-    type 'a t =
-      { typename : 'a Typename.t
-      ; tags : 'a tag iarray
-      ; polymorphic : bool
-      ; value : 'a -> 'a value
-      }
-    [@@unsafe_allow_any_mode_crossing]
-  end
-
-  module Field_internal (X : X [@modality p]) = struct
-    type ('record, 'field) t =
-      { label : string
-      ; rep : 'field X.t
-      ; index : int
-      ; tyid : 'field Typename.t
-      ; get : 'record -> unit -> 'field
-      ; is_mutable : bool
-      }
-    [@@unsafe_allow_any_mode_crossing]
-  end
-
-  module Record_internal (Field : Field) = struct
-    type _ field = Field : 'record 'a. ('record, 'a) Field.t -> 'record field
-    [@@unsafe_allow_any_mode_crossing]
-
-    type 'record fields = { get : 'field. ('record, 'field) Field.t -> unit -> 'field }
-
-    type 'a t =
-      { typename : 'a Typename.t
-      ; fields : 'a field iarray
-      ; has_double_array_tag : bool Portable_lazy.t
-      ; create : 'a fields -> unit -> 'a
-      }
-    [@@unsafe_allow_any_mode_crossing]
-  end
-
-  module Element_internal (X : X [@modality p]) = struct
-    type ('tuple, 'element) t =
-      { label : string option
-      ; rep : 'element X.t
-      ; index : int
-      ; tyid : 'element Typename.t
-      ; get : 'tuple -> unit -> 'element
-      }
-    [@@unsafe_allow_any_mode_crossing]
-  end
-
-  module Tuple_l_internal (Element : Element) = struct
-    type _ element = Element : 'tuple 'a. ('tuple, 'a) Element.t -> 'tuple element
-    [@@unsafe_allow_any_mode_crossing]
-
-    type 'tuple elements =
-      { get : 'element. ('tuple, 'element) Element.t -> unit -> 'element }
-
-    type 'a t =
-      { typename : 'a Typename.t
-      ; elements : 'a element iarray
-      ; create : 'a elements -> 'a
-      }
-    [@@unsafe_allow_any_mode_crossing]
-  end
-
-  module Tuple_l_u_internal (X : X [@modality p]) = struct
-    type field_info =
-      { label : string option
-      ; index : int
-      }
-
-    type _ t =
-      | T2 :
-          'tuple 'a 'b.
-          { fields : field_info iarray
-          ; t1 : 'a X.t
-          ; t2 : 'b X.t
-          ; get1 : 'tuple -> 'a
-          ; get2 : 'tuple -> 'b
-          ; typename : 'tuple Typename.t
-          }
-          -> 'tuple t
-      | T3 :
-          'tuple 'a 'b 'c.
-          { fields : field_info iarray
-          ; t1 : 'a X.t
-          ; t2 : 'b X.t
-          ; t3 : 'c X.t
-          ; get1 : 'tuple -> 'a
-          ; get2 : 'tuple -> 'b
-          ; get3 : 'tuple -> 'c
-          ; typename : 'tuple Typename.t
-          }
-          -> 'tuple t
-      | T4 :
-          'tuple 'a 'b 'c 'd.
-          { fields : field_info iarray
-          ; t1 : 'a X.t
-          ; t2 : 'b X.t
-          ; t3 : 'c X.t
-          ; t4 : 'd X.t
-          ; get1 : 'tuple -> 'a
-          ; get2 : 'tuple -> 'b
-          ; get3 : 'tuple -> 'c
-          ; get4 : 'tuple -> 'd
-          ; typename : 'tuple Typename.t
-          }
-          -> 'tuple t
-      | T5 :
-          'tuple 'a 'b 'c 'd 'e.
-          { fields : field_info iarray
-          ; t1 : 'a X.t
-          ; t2 : 'b X.t
-          ; t3 : 'c X.t
-          ; t4 : 'd X.t
-          ; t5 : 'e X.t
-          ; get1 : 'tuple -> 'a
-          ; get2 : 'tuple -> 'b
-          ; get3 : 'tuple -> 'c
-          ; get4 : 'tuple -> 'd
-          ; get5 : 'tuple -> 'e
-          ; typename : 'tuple Typename.t
-          }
-          -> 'tuple t
-    [@@unsafe_allow_any_mode_crossing]
-  end
-end
-
-module%template
-  [@modality p = (portable, nonportable)] M
+module M
     (X : (* This functor is essentially there because we use this same interface in
             different contexts, with different types for ['a t].
 
@@ -445,10 +236,9 @@ module%template
                longer exports the typerep of the arguments in hopes of enforcing that no
                typerep traversal happens at runtime if the computation happen to be a
                function. *)
-     X
-  [@modality p]) =
+     X) =
 struct
-  open Types [@modality p]
+  open Types
 
   (* The functions prefixed by [internal] as well as the module suffixed by [_internal]
      are used by the code generated by the ppx [@@deriving typerep] as well as some
@@ -967,18 +757,10 @@ struct
   end
 end
 
-module type%template [@modality p = portable] S = sig
+module type S = sig
   type 'a t
 
-  include module type of M [@modality p] (struct
-      type nonrec 'a t = 'a t
-    end)
-end
-
-module type%template [@modality p = nonportable] S = sig
-  type 'a t
-
-  include module type of M [@modality p] (struct
+  include module type of M (struct
       type nonrec 'a t = 'a t
     end)
 end
