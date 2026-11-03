@@ -13,9 +13,11 @@ build: [
 depends: [
   "ocaml" {>= "5.1.0"}
   "base"
+  "basement"
   "portable"
   "ppx_template"
-  "dune"         {>= "3.17.0"}
+  "small_numbers_shim"
+  "dune"               {>= "3.17.0"}
 ]
 available: arch != "x86_32"
 conflicts: [

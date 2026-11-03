@@ -1,9 +1,12 @@
 @@ portable
 
+open Basement.Primitives
+
 type ('a : any mod separable) builtin_array := 'a array
 
 open! Base
 open Std_internal
+open Small_numbers_shim
 
 (** A computation is the type of an operation that can be applied to various different
     kind of types. It is expressed as a type with one parameter:
@@ -99,13 +102,19 @@ module type Computation = sig
   include Variant_and_record_intf.S with type ('a : any) t := 'a t
 
   val int : int t
+  val int8 : int8 t
+  val int8_u : int8# t
+  val int16 : int16 t
+  val int16_u : int16# t
   val int32 : int32 t
-  val int32_u : int32# t
+  val int32_u : Int32_u.t t
   val int64 : int64 t
-  val int64_u : int64# t
+  val int64_u : Int64_u.t t
   val nativeint : nativeint t
-  val nativeint_u : nativeint# t
+  val nativeint_u : Nativeint_u.t t
   val char : char t
+  val float32 : float32 t
+  val float32_u : float32_u t
   val float : float t
   val float_u : float# t
   val string : string t

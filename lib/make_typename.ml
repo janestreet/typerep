@@ -20,8 +20,14 @@ module Make0 (X : Named_intf.S0) = struct
   ;;
 end
 
-module Make1 (X : Named_intf.S1) = struct
-  module%template Name_of_x = Typename.Make1 [@kind.explicit value] (X)
+module Make1 (X : Named_intf.S1 with kind_ a := value) = struct
+  module Name_of_x = Typename.Make1 (struct
+      kind_ a = value
+
+      type ('a : a) t = 'a X.t
+
+      let name = X.name
+    end)
 
   let typename_of_t = Name_of_x.typename_of_t
 
@@ -44,8 +50,15 @@ module Make1 (X : Named_intf.S1) = struct
   ;;
 end
 
-module Make2 (X : Named_intf.S2) = struct
-  module%template Name_of_x = Typename.Make2 [@kind.explicit value value] (X)
+module Make2 (X : Named_intf.S2 with kind_ a := value and kind_ b := value) = struct
+  module Name_of_x = Typename.Make2 (struct
+      kind_ a = value
+      kind_ b = value
+
+      type ('a : a, 'b : b) t = ('a, 'b) X.t
+
+      let name = X.name
+    end)
 
   let typename_of_t = Name_of_x.typename_of_t
 
@@ -74,8 +87,18 @@ module Make2 (X : Named_intf.S2) = struct
   ;;
 end
 
-module Make3 (X : Named_intf.S3) = struct
-  module%template Name_of_x = Typename.Make3 [@kind.explicit value value value] (X)
+module Make3
+    (X : Named_intf.S3 with kind_ a := value and kind_ b := value and kind_ c := value) =
+struct
+  module Name_of_x = Typename.Make3 (struct
+      kind_ a = value
+      kind_ b = value
+      kind_ c = value
+
+      type ('a : a, 'b : b, 'c : c) t = ('a, 'b, 'c) X.t
+
+      let name = X.name
+    end)
 
   let typename_of_t = Name_of_x.typename_of_t
 
@@ -111,8 +134,23 @@ module Make3 (X : Named_intf.S3) = struct
   ;;
 end
 
-module Make4 (X : Named_intf.S4) = struct
-  module%template Name_of_x = Typename.Make4 [@kind.explicit value value value value] (X)
+module Make4
+    (X : Named_intf.S4
+         with kind_ a := value
+          and kind_ b := value
+          and kind_ c := value
+          and kind_ d := value) =
+struct
+  module Name_of_x = Typename.Make4 (struct
+      kind_ a = value
+      kind_ b = value
+      kind_ c = value
+      kind_ d = value
+
+      type ('a : a, 'b : b, 'c : c, 'd : d) t = ('a, 'b, 'c, 'd) X.t
+
+      let name = X.name
+    end)
 
   let typename_of_t = Name_of_x.typename_of_t
 
@@ -153,9 +191,25 @@ module Make4 (X : Named_intf.S4) = struct
   ;;
 end
 
-module Make5 (X : Named_intf.S5) = struct
-  module%template Name_of_x =
-    Typename.Make5 [@kind.explicit value value value value value] (X)
+module Make5
+    (X : Named_intf.S5
+         with kind_ a := value
+          and kind_ b := value
+          and kind_ c := value
+          and kind_ d := value
+          and kind_ e := value) =
+struct
+  module Name_of_x = Typename.Make5 (struct
+      kind_ a = value
+      kind_ b = value
+      kind_ c = value
+      kind_ d = value
+      kind_ e = value
+
+      type ('a : a, 'b : b, 'c : c, 'd : d, 'e : e) t = ('a, 'b, 'c, 'd, 'e) X.t
+
+      let name = X.name
+    end)
 
   let typename_of_t = Name_of_x.typename_of_t
 

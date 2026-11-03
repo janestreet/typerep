@@ -1,8 +1,11 @@
 @@ portable
 
+open Basement.Primitives
+
 type ('a : any mod separable) builtin_array := 'a array
 
 open! Base
+open Small_numbers_shim
 
 (** type-safe runtime type introspection *)
 
@@ -11,10 +14,13 @@ module rec Typerep : sig
   (** A typerep for a type of layout value or an unboxed number. *)
   type (_ : any) t : value mod contended portable =
     | Int : int t
+    | Int8 : int8 t
+    | Int16 : int16 t
     | Int32 : int32 t
     | Int64 : int64 t
     | Nativeint : nativeint t
     | Char : char t
+    | Float32 : float32 t
     | Float : float t
     | String : string t
     | Bytes : bytes t
@@ -38,14 +44,12 @@ module rec Typerep : sig
         ('a : any).
         ('a Typerep.Named.t * ('a t Portable_lazy.t, 'a Typerep.Kind.t) Either.t)
         -> 'a t
-    (* The constructors [Int32_u], [Int64_u], [Nativeint_u], and [Float_u] below look
-       pretty weird. It's necessary because the type parameter has layout [value], and
-       [unit -> int32#] has layout [value] while [int32#] does not. Making the type
-       parameter have layout [any] is not feasible at this point, so this hack will remain
-       until it becomes feasible *)
-    | Int32_u : int32# t
-    | Int64_u : int64# t
-    | Nativeint_u : nativeint# t
+    | Int8_u : int8# t
+    | Int16_u : int16# t
+    | Int32_u : Int32_u.t t
+    | Int64_u : Int64_u.t t
+    | Nativeint_u : Nativeint_u.t t
+    | Float32_u : float32_u t
     | Float_u : float# t
     | Tuple_u : ('a : any). 'a Typerep.Tuple_u.t -> 'a t
     | Tuple_l_u : ('a : any). 'a Typerep.Tuple_l_u.t -> 'a t
@@ -259,9 +263,12 @@ module rec Typerep : sig
     type ('a : any) t =
       | Value : ('a : value). 'a t
       | Value_or_null : ('a : value_or_null). 'a t
+      | Bits8 : ('a : bits8). 'a t
+      | Bits16 : ('a : bits16). 'a t
       | Bits32 : ('a : bits32). 'a t
       | Bits64 : ('a : bits64). 'a t
       | Word : ('a : word). 'a t
+      | Float32 : ('a : float32). 'a t
       | Float64 : ('a : float64). 'a t
       | Tuple2_u : ('a : any) ('b : any). 'a t * 'b t -> #('a * 'b) t
       | Tuple3_u :
@@ -333,19 +340,25 @@ end
 
 (* basic *)
 val typerep_of_int : int Typerep.t
+val typerep_of_int8 : int8 Typerep.t
+val typerep_of_int16 : int16 Typerep.t
 val typerep_of_int32 : int32 Typerep.t
 val typerep_of_int64 : int64 Typerep.t
 val typerep_of_nativeint : nativeint Typerep.t
 val typerep_of_int63 : Base.Int63.t Typerep.t
 val typerep_of_char : char Typerep.t
+val typerep_of_float32 : float32 Typerep.t
 val typerep_of_float : float Typerep.t
 val typerep_of_string : string Typerep.t
 val typerep_of_bytes : bytes Typerep.t
 val typerep_of_bool : bool Typerep.t
 val typerep_of_unit : unit Typerep.t
-val typerep_of_int32_u : int32# Typerep.t
-val typerep_of_int64_u : int64# Typerep.t
-val typerep_of_nativeint_u : nativeint# Typerep.t
+val typerep_of_int8_u : int8# Typerep.t
+val typerep_of_int16_u : int16# Typerep.t
+val typerep_of_int32_u : Int32_u.t Typerep.t
+val typerep_of_int64_u : Int64_u.t Typerep.t
+val typerep_of_nativeint_u : Nativeint_u.t Typerep.t
+val typerep_of_float32_u : float32_u Typerep.t
 val typerep_of_float_u : float# Typerep.t
 
 (* variant with no argument *)
@@ -418,14 +431,20 @@ val typerep_of_tuple5_u
   -> #('a * 'b * 'c * 'd * 'e) Typerep.t
 
 val typename_of_int : int Typename.t
+val typename_of_int8 : int8 Typename.t
+val typename_of_int8_u : int8# Typename.t
+val typename_of_int16 : int16 Typename.t
+val typename_of_int16_u : int16# Typename.t
 val typename_of_int32 : int32 Typename.t
-val typename_of_int32_u : int32# Typename.t
+val typename_of_int32_u : Int32_u.t Typename.t
 val typename_of_int64 : int64 Typename.t
-val typename_of_int64_u : int64# Typename.t
+val typename_of_int64_u : Int64_u.t Typename.t
 val typename_of_nativeint : nativeint Typename.t
-val typename_of_nativeint_u : nativeint# Typename.t
+val typename_of_nativeint_u : Nativeint_u.t Typename.t
 val typename_of_int63 : Base.Int63.t Typename.t
 val typename_of_char : char Typename.t
+val typename_of_float32 : float32 Typename.t
+val typename_of_float32_u : float32_u Typename.t
 val typename_of_float : float Typename.t
 val typename_of_float_u : float# Typename.t
 val typename_of_string : string Typename.t

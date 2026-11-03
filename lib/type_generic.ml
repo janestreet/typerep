@@ -1,7 +1,10 @@
+open Basement.Primitives
+
 type ('a : any mod separable) builtin_array = 'a array
 
 open! Base
 open Std_internal
+open Small_numbers_shim
 module Variant_and_record_intf = Variant_and_record_intf
 
 module%template Helper
@@ -212,13 +215,19 @@ module type Computation = sig
   include Variant_and_record_intf.S with type ('a : any) t := 'a t
 
   val int : int t
+  val int8 : int8 t
+  val int8_u : int8# t
+  val int16 : int16 t
+  val int16_u : int16# t
   val int32 : int32 t
-  val int32_u : int32# t
+  val int32_u : Int32_u.t t
   val int64 : int64 t
-  val int64_u : int64# t
+  val int64_u : Int64_u.t t
   val nativeint : nativeint t
-  val nativeint_u : nativeint# t
+  val nativeint_u : Nativeint_u.t t
   val char : char t
+  val float32 : float32 t
+  val float32_u : float32_u t
   val float : float t
   val float_u : float# t
   val string : string t
@@ -516,9 +525,15 @@ module Make_S_implementation (X : sig
         let module S1 = (val rep : S1) in
         let module Conv =
           Typename.Same_witness_exn_1
-            (S1)
             (struct
-              type 'a t = 'a T.named
+              kind_ a = value
+
+              type ('a : a) t = 'a S1.t
+
+              let typename_of_t = S1.typename_of_t
+            end)
+            (struct
+              type ('a : value) t = 'a T.named
 
               let typename_of_t = T.typename_of_named
             end)
@@ -544,9 +559,16 @@ module Make_S_implementation (X : sig
         let module S2 = (val rep : S2) in
         let module Conv =
           Typename.Same_witness_exn_2
-            (S2)
             (struct
-              type ('a, 'b) t = ('a, 'b) T.named
+              kind_ a = value
+              kind_ b = value
+
+              type ('a : a, 'b : b) t = ('a, 'b) S2.t
+
+              let typename_of_t = S2.typename_of_t
+            end)
+            (struct
+              type ('a : value, 'b : value) t = ('a, 'b) T.named
 
               let typename_of_t = T.typename_of_named
             end)
@@ -576,9 +598,17 @@ module Make_S_implementation (X : sig
         let module S3 = (val rep : S3) in
         let module Conv =
           Typename.Same_witness_exn_3
-            (S3)
             (struct
-              type ('a, 'b, 'c) t = ('a, 'b, 'c) T.named
+              kind_ a = value
+              kind_ b = value
+              kind_ c = value
+
+              type ('a : a, 'b : b, 'c : c) t = ('a, 'b, 'c) S3.t
+
+              let typename_of_t = S3.typename_of_t
+            end)
+            (struct
+              type ('a : value, 'b : value, 'c : value) t = ('a, 'b, 'c) T.named
 
               let typename_of_t = T.typename_of_named
             end)
@@ -610,9 +640,19 @@ module Make_S_implementation (X : sig
         let module S4 = (val rep : S4) in
         let module Conv =
           Typename.Same_witness_exn_4
-            (S4)
             (struct
-              type ('a, 'b, 'c, 'd) t = ('a, 'b, 'c, 'd) T.named
+              kind_ a = value
+              kind_ b = value
+              kind_ c = value
+              kind_ d = value
+
+              type ('a : a, 'b : b, 'c : c, 'd : d) t = ('a, 'b, 'c, 'd) S4.t
+
+              let typename_of_t = S4.typename_of_t
+            end)
+            (struct
+              type ('a : value, 'b : value, 'c : value, 'd : value) t =
+                ('a, 'b, 'c, 'd) T.named
 
               let typename_of_t = T.typename_of_named
             end)
@@ -649,9 +689,20 @@ module Make_S_implementation (X : sig
         let module S5 = (val rep : S5) in
         let module Conv =
           Typename.Same_witness_exn_5
-            (S5)
             (struct
-              type ('a, 'b, 'c, 'd, 'e) t = ('a, 'b, 'c, 'd, 'e) T.named
+              kind_ a = value
+              kind_ b = value
+              kind_ c = value
+              kind_ d = value
+              kind_ e = value
+
+              type ('a : a, 'b : b, 'c : c, 'd : d, 'e : e) t = ('a, 'b, 'c, 'd, 'e) S5.t
+
+              let typename_of_t = S5.typename_of_t
+            end)
+            (struct
+              type ('a : value, 'b : value, 'c : value, 'd : value, 'e : value) t =
+                ('a, 'b, 'c, 'd, 'e) T.named
 
               let typename_of_t = T.typename_of_named
             end)
@@ -825,6 +876,10 @@ struct
     let memo_table = Memo.create 32 in
     let rec of_typerep : type (a : any). a Typerep.t -> a t = function
       | Typerep.Int -> X.int
+      | Typerep.Int8 -> X.int8
+      | Typerep.Int8_u -> X.int8_u
+      | Typerep.Int16 -> X.int16
+      | Typerep.Int16_u -> X.int16_u
       | Typerep.Int32 -> X.int32
       | Typerep.Int32_u -> X.int32_u
       | Typerep.Int64 -> X.int64
@@ -832,6 +887,8 @@ struct
       | Typerep.Nativeint -> X.nativeint
       | Typerep.Nativeint_u -> X.nativeint_u
       | Typerep.Char -> X.char
+      | Typerep.Float32 -> X.float32
+      | Typerep.Float32_u -> X.float32_u
       | Typerep.Float -> X.float
       | Typerep.Float_u -> X.float_u
       | Typerep.String -> X.string

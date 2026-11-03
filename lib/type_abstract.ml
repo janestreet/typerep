@@ -15,7 +15,7 @@ end
 module Make1 (X : sig
     type 'a t
 
-    include Named_intf.S1 with type 'a t := 'a t
+    include Named_intf.S1 with kind_ a := value and type 'a t := 'a t
   end) : Typerepable.S1 with type 'a t := 'a X.t = struct
   module M = Make_typename.Make1 (X)
 
@@ -26,7 +26,11 @@ end
 module Make2 (X : sig
     type ('a, 'b) t
 
-    include Named_intf.S2 with type ('a, 'b) t := ('a, 'b) t
+    include
+      Named_intf.S2
+      with kind_ a := value
+       and kind_ b := value
+       and type ('a, 'b) t := ('a, 'b) t
   end) : Typerepable.S2 with type ('a, 'b) t := ('a, 'b) X.t = struct
   module M = Make_typename.Make2 (X)
 
@@ -37,7 +41,12 @@ end
 module Make3 (X : sig
     type ('a, 'b, 'c) t
 
-    include Named_intf.S3 with type ('a, 'b, 'c) t := ('a, 'b, 'c) t
+    include
+      Named_intf.S3
+      with kind_ a := value
+       and kind_ b := value
+       and kind_ c := value
+       and type ('a, 'b, 'c) t := ('a, 'b, 'c) t
   end) : Typerepable.S3 with type ('a, 'b, 'c) t := ('a, 'b, 'c) X.t = struct
   module M = Make_typename.Make3 (X)
 
@@ -51,7 +60,13 @@ end
 module Make4 (X : sig
     type ('a, 'b, 'c, 'd) t
 
-    include Named_intf.S4 with type ('a, 'b, 'c, 'd) t := ('a, 'b, 'c, 'd) t
+    include
+      Named_intf.S4
+      with kind_ a := value
+       and kind_ b := value
+       and kind_ c := value
+       and kind_ d := value
+       and type ('a, 'b, 'c, 'd) t := ('a, 'b, 'c, 'd) t
   end) : Typerepable.S4 with type ('a, 'b, 'c, 'd) t := ('a, 'b, 'c, 'd) X.t = struct
   module M = Make_typename.Make4 (X)
 
@@ -65,7 +80,14 @@ end
 module Make5 (X : sig
     type ('a, 'b, 'c, 'd, 'e) t
 
-    include Named_intf.S5 with type ('a, 'b, 'c, 'd, 'e) t := ('a, 'b, 'c, 'd, 'e) t
+    include
+      Named_intf.S5
+      with kind_ a := value
+       and kind_ b := value
+       and kind_ c := value
+       and kind_ d := value
+       and kind_ e := value
+       and type ('a, 'b, 'c, 'd, 'e) t := ('a, 'b, 'c, 'd, 'e) t
   end) : Typerepable.S5 with type ('a, 'b, 'c, 'd, 'e) t := ('a, 'b, 'c, 'd, 'e) X.t =
 struct
   module M = Make_typename.Make5 (X)

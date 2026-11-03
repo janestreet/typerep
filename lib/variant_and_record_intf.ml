@@ -446,7 +446,8 @@ module%template [@modality p = portable] Types = struct
 end
 
 module%template
-  [@modality p = (portable, nonportable)] M
+  [@modality p = (portable, nonportable)]
+  M
     (X : (* This functor is essentially there because we use this same interface in
             different contexts, with different types for ['a t].
 

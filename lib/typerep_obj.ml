@@ -41,7 +41,16 @@ let double_array_value typerep =
     | Value -> Some (fun [@inline never] () -> opaque (obj_magic 0.))
     | Value_or_null -> Some (fun [@inline never] () -> opaque (obj_magic Null))
     | Float64 -> Some (fun [@inline never] () -> opaque (obj_magic #1.0))
-    | Bits32 | Bits64 | Word | Tuple2_u _ | Tuple3_u _ | Tuple4_u _ | Tuple5_u _ -> None
+    | Float32
+    | Bits8
+    | Bits16
+    | Bits32
+    | Bits64
+    | Word
+    | Tuple2_u _
+    | Tuple3_u _
+    | Tuple4_u _
+    | Tuple5_u _ -> None
     | Isomorphism (type (b : any)) (k : b Typerep.Kind.t) ->
       (obj_magic (aux k : (unit -> b) option) : (unit -> a) option)
   in
